@@ -44,3 +44,14 @@ INSERT INTO cursos (titulo, descripcion, modalidad, duracion, precio, imagen_url
 ('Instructor Pickleball - Nivel 2', 'Planificación avanzada, biomecánica aplicada, progresiones y coaching por objetivos.', 'Híbrida', '6 semanas', 229.00, 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1200&q=80', 'https://zoom.us/j/00000000002', 'Sportium CABA', 'https://maps.google.com/?q=Sportium+CABA'),
 ('Instructor Pickleball - Clinic Intensivo', 'Jornada de actualización para profes activos con análisis de casos reales y feedback.', 'Presencial + Streaming', '1 fin de semana', 99.00, 'https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1200&q=80', 'https://zoom.us/j/00000000003', 'Sportium CABA', 'https://maps.google.com/?q=Sportium+CABA')
 ON DUPLICATE KEY UPDATE titulo = VALUES(titulo);
+
+
+INSERT INTO usuarios (nombre, apellido, email, telefono, password_hash, rol) VALUES
+('Admin', 'InstructorPickleball', 'admin@instructorpickleball.com', '+54 11 0000-0000', '$2y$12$5leEsizI.neIyO4gxR4K0enAdBr7K9Ntw2JKPzJBnYs3MuES3.uH6', 'ADMIN'),
+('Alumno', 'Demo', 'alumno@instructorpickleball.com', '+54 11 1111-1111', '$2y$12$NqbvRoV/vzB.Wse.ek144uSyjkMddGIJO5TkAEgrndy3P9fyxSTpG', 'ALUMNO')
+ON DUPLICATE KEY UPDATE
+nombre = VALUES(nombre),
+apellido = VALUES(apellido),
+telefono = VALUES(telefono),
+password_hash = VALUES(password_hash),
+rol = VALUES(rol);
