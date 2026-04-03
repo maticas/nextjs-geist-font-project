@@ -3,15 +3,45 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 
+function is_https_request(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') {
+        return true;
+    }
+
+    if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+        return strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https';
+    }
+
+    return false;
+}
+
 function ensure_session_started(): void
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start([
-            'cookie_httponly' => true,
-            'cookie_secure' => isset($_SERVER['HTTPS']),
-            'cookie_samesite' => 'Lax',
-        ]);
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
     }
+
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.use_only_cookies', '1');
+
+    $secure = is_https_request();
+
+    if (PHP_VERSION_ID >= 70300) {
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path' => '/',
+            'domain' => '',
+            'secure' => $secure,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    } else {
+        session_set_cookie_params(0, '/; samesite=Lax', '', $secure, true);
+    }
+
+    session_start();
 }
 
 function current_user(): ?array
@@ -33,7 +63,7 @@ function require_auth(): array
 {
     $user = current_user();
     if (!$user) {
-        header('Location: login.php');
+        header('Location: login.php?next=' . urlencode($_SERVER['REQUEST_URI'] ?? 'dashboard.php'));
         exit;
     }
 
